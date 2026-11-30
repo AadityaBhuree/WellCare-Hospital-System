@@ -1,6 +1,7 @@
 """Tests for input validation utilities."""
 
 from src.wellcare.utils.validators import (
+    sanitize_search_query,
     validate_age,
     validate_date,
     validate_email,
@@ -145,3 +146,19 @@ class TestValidatePatientInput:
             age="Select Age",
         )
         assert err == "Please select an Age."
+
+
+class TestSanitizeSearchQuery:
+    """Tests for sanitize_search_query."""
+
+    def test_plain_query(self) -> None:
+        assert sanitize_search_query("John Doe") == "John Doe"
+
+    def test_strip_whitespace(self) -> None:
+        assert sanitize_search_query("  Alice  ") == "Alice"
+
+    def test_escapes_sql_wildcards(self) -> None:
+        assert sanitize_search_query("100% matched_item") == "100\\% matched\\_item"
+
+    def test_empty_query(self) -> None:
+        assert sanitize_search_query("") == ""

@@ -87,3 +87,14 @@ def validate_patient_input(
     if err:
         return err
     return None
+
+
+def sanitize_search_query(query: str) -> str:
+    """Sanitize free-text user search query for safe SQL LIKE pattern matching.
+
+    Escapes '%' and '_' wildcards and strips leading/trailing whitespace.
+    """
+    if not query:
+        return ""
+    cleaned = query.strip()
+    return cleaned.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
