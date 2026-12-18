@@ -120,3 +120,6 @@ Nul
 # Application Logs
 logs/
 
+
+# Node / React frontend
+node_modules/
