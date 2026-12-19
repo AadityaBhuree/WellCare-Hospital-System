@@ -32,7 +32,7 @@ class MedicalRecordsFrame(ctk.CTkFrame):
         # Left Column: Add Consultation Record Form
         form_card = ctk.CTkFrame(
             self,
-            fg_color="#ffffff",
+            fg_color=Theme.SURFACE_LIGHT,
             corner_radius=Theme.RADIUS_CARD,
             border_width=1,
             border_color=Theme.BORDER_LIGHT,
@@ -97,7 +97,7 @@ class MedicalRecordsFrame(ctk.CTkFrame):
         # Right Column: Patient History Timeline
         list_card = ctk.CTkFrame(
             self,
-            fg_color="#ffffff",
+            fg_color=Theme.SURFACE_LIGHT,
             corner_radius=Theme.RADIUS_CARD,
             border_width=1,
             border_color=Theme.BORDER_LIGHT,

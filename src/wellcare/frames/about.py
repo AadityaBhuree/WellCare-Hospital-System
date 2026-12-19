@@ -9,6 +9,7 @@ import customtkinter as ctk
 from PIL import Image
 from src.wellcare import __version__
 from src.wellcare.config import ASSETS_DIR
+from src.wellcare.ui import Theme
 
 logger = logging.getLogger(__name__)
 
@@ -43,7 +44,7 @@ class AboutFrame(ctk.CTkFrame):
             self,
             text="About WellCare Hospital",
             font=("Courier New", 40, "bold"),
-            text_color="#1e3c72",
+            text_color=Theme.PRIMARY,
         ).grid(columnspan=2, row=1, column=0, pady=(20, 20))
 
         info_text = (
@@ -68,6 +69,6 @@ class AboutFrame(ctk.CTkFrame):
                 "https://github.com/AadityaBhuree/WellCare-Hospital-System"
             ),
             font=("Roboto", 18, "bold"),
-            fg_color="#1e85da",
-            hover_color="#1565c0",
+            fg_color=Theme.PRIMARY_ACCENT,
+            hover_color=Theme.PRIMARY_LIGHT,
         ).grid(columnspan=2, row=3, column=0, pady=30)

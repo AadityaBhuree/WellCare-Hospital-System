@@ -160,7 +160,7 @@ class DoctorsFrame(ctk.CTkFrame):
                 header_frame,
                 text=text,
                 font=Theme.FONT_BODY_BOLD,
-                text_color="#FFFFFF",
+                text_color=Theme.SURFACE_LIGHT,
                 width=widths[idx],
             ).pack(side="left", padx=2)
 

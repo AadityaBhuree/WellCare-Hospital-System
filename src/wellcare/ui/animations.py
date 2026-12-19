@@ -1,7 +1,13 @@
 """Micro-animation utilities for WellCare UI components."""
 
+import os
 from collections.abc import Callable
 from typing import Any
+
+
+def is_reduced_motion() -> bool:
+    """Return True if reduced-motion mode is enabled via environment."""
+    return os.getenv("WELLCARE_REDUCED_MOTION", "").strip().lower() in {"1", "true", "yes"}
 
 
 def animate_count_up(
@@ -11,9 +17,10 @@ def animate_count_up(
     steps: int = 15,
     delay_ms: int = 20,
     formatter: Callable[[int], str] | None = None,
+    reduced_motion: bool | None = None,
 ) -> None:
     """Animate a numeric metric counter from current_val to target_val."""
-    if current_val >= target_val:
+    if reduced_motion or (reduced_motion is None and is_reduced_motion()) or current_val >= target_val:
         text = formatter(target_val) if formatter else str(target_val)
         widget.configure(text=text)
         return
