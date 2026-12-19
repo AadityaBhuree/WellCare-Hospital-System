@@ -487,3 +487,22 @@ This project is licensed under the **MIT License** — see the [LICENSE](LICENSE
 **Developed by [Aditya Bhure](https://github.com/AadityaBhuree)**
 
 </div>
+
+---
+
+## Web Portal (React + FastAPI)
+
+In addition to the CustomTkinter desktop application (`python -m src.wellcare`; legacy entrypoint: `python main.py`), WellCare includes a FastAPI REST bridge (`src/wellcare/api.py`) and a React + TypeScript web UI (`frontend/`).
+
+```powershell
+# Start FastAPI backend
+.\.venv\Scripts\python.exe -m uvicorn src.wellcare.api:app --port 8001 --reload
+
+# Start React web UI
+cd frontend && npm run dev
+```
+
+### API Security Environment Variables
+- `WELLCARE_ALLOWED_ORIGINS`: Comma-separated list of trusted CORS origins (default: `http://localhost:5173,http://127.0.0.1:5173`).
+- `WELLCARE_API_KEY`: Optional secret enforced via constant-time `X-API-Key` validation on write endpoints (`POST /api/patients`, `POST /api/appointments`).
+- All responses include `X-Content-Type-Options: nosniff` and `X-Frame-Options: DENY`.

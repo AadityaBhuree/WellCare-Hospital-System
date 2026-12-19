@@ -1,7 +1,9 @@
 """FastAPI REST API bridge for WellCare Hospital Management System."""
 
+import hmac
+import os
 from typing import Any
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -12,13 +14,37 @@ from src.wellcare.utils.fhir_adapter import FHIRAdapter
 
 app = FastAPI(title="WellCare Hospital System API", version="2.0.0")
 
+_default_origins = "http://localhost:5173,http://127.0.0.1:5173"
+ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("WELLCARE_ALLOWED_ORIGINS", _default_origins).split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "X-API-Key", "Authorization"],
 )
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    return response
+
+
+def require_api_key(x_api_key: str | None = Header(default=None, alias="X-API-Key")) -> None:
+    """Enforce X-API-Key on write endpoints when WELLCARE_API_KEY is configured."""
+    expected = os.getenv("WELLCARE_API_KEY", "").strip()
+    if not expected:
+        return
+    if not x_api_key or not hmac.compare_digest(x_api_key, expected):
+        raise HTTPException(status_code=401, detail="Invalid or missing API key")
 
 
 class LoginRequest(BaseModel):
@@ -91,7 +117,7 @@ def list_patients(q: str = "") -> list[dict[str, Any]]:
         return [p.to_dict() for p in db.get_all_patients()]
 
 
-@app.post("/api/patients", status_code=201)
+@app.post("/api/patients", status_code=201, dependencies=[Depends(require_api_key)])
 def create_patient(payload: PatientCreate) -> dict[str, str]:
     with Database() as db:
         ok = db.add_patient(
@@ -153,7 +179,7 @@ def list_appointments(date: str = "") -> list[dict[str, Any]]:
         ]
 
 
-@app.post("/api/appointments", status_code=201)
+@app.post("/api/appointments", status_code=201, dependencies=[Depends(require_api_key)])
 def create_appointment(payload: AppointmentCreate) -> dict[str, str]:
     with Database() as db:
         if db.check_appointment_conflict(payload.doctor_name, payload.date, payload.time_slot):
